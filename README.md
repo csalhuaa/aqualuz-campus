@@ -10,6 +10,8 @@ App para **reportar fugas de agua y luces o equipos encendidos** en el campus, d
 
 ![Pantalla amplia con lista y detalle](docs/img/15-amplia-lista-detalle.png)
 
+**Web:** <https://aqualuz-campus.web.app> · **Android:** APK en la sección Releases del repositorio.
+
 ## Qué hace
 
 - Reportar sin crear cuenta, con foto opcional tomada desde la app.
@@ -36,3 +38,10 @@ Flutter 3.47.9 (Dart 3.13.7), `provider`, Cloud Firestore, Firebase Authenticati
 ## Documentación
 
 El índice completo está en [docs/README.md](docs/README.md).
+
+## Desarrollado por
+
+- Cristian
+- Ivan
+- Alan
+- Francis

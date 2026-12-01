@@ -57,6 +57,23 @@ flutter build apk          # resultado en build/app/outputs/flutter-apk
 
 El APK se firma con la clave de depuración; no está preparado para publicarse en una tienda.
 
+## Publicar
+
+La web está en <https://aqualuz-campus.web.app> (Firebase Hosting):
+
+```bash
+flutter build web
+firebase deploy --only hosting
+```
+
+Para Android, generar el APK y adjuntarlo a una release:
+
+```bash
+flutter build apk --release
+```
+
+En el teléfono hay que permitir la instalación de apps de origen desconocido.
+
 ## Comprobaciones
 
 ```bash
