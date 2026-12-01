@@ -3,9 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../logic/incidencias_controller.dart';
 import '../logic/prioridad.dart';
-import '../models/incidencia.dart';
 import '../widgets/comunes.dart';
 import '../widgets/detalle_incidencia.dart';
+import '../widgets/ficha_incidencia.dart';
 import '../widgets/filtros_barra.dart';
 import 'detalle_screen.dart';
 
@@ -19,16 +19,20 @@ class ListadoScreen extends StatelessWidget {
 
     final seleccionada = context.watch<IncidenciasController>().seleccionada;
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(width: 380, child: _Lista()),
+        const SizedBox(width: 420, child: _Lista()),
         const VerticalDivider(width: 1),
         Expanded(
-          child: seleccionada == null
-              ? const MensajeCentral(
-                  icono: Icons.touch_app_outlined,
-                  texto: 'Selecciona una incidencia para ver su detalle',
-                )
-              : DetalleIncidencia(seleccionada, key: Key(seleccionada.id)),
+          child: ColoredBox(
+            color: Colors.white,
+            child: seleccionada == null
+                ? const MensajeCentral(
+                    icono: Icons.touch_app_outlined,
+                    texto: 'Selecciona una incidencia para ver su detalle',
+                  )
+                : DetalleIncidencia(seleccionada, key: Key(seleccionada.id)),
+          ),
         ),
       ],
     );
@@ -42,8 +46,10 @@ class _Lista extends StatelessWidget {
   Widget build(BuildContext context) {
     final controlador = context.watch<IncidenciasController>();
     final incidencias = controlador.incidenciasFiltradas;
+    final amplia = esPantallaAmplia(context);
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const FiltrosBarra(),
         Expanded(
@@ -57,60 +63,38 @@ class _Lista extends StatelessWidget {
             [] => MensajeCentral(
               icono: Icons.filter_alt_off_outlined,
               texto: 'Ninguna incidencia coincide con los filtros',
-              accion: TextButton(
+              accion: OutlinedButton(
                 onPressed: controlador.limpiarFiltro,
                 child: const Text('Quitar filtros'),
               ),
             ),
-            _ => ListView.builder(
-              padding: const EdgeInsets.only(bottom: 96),
+            _ => ListView.separated(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
               itemCount: incidencias.length,
-              itemBuilder: (context, indice) => _Elemento(incidencias[indice]),
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemBuilder: (context, indice) {
+                final incidencia = incidencias[indice];
+                return FichaIncidencia(
+                  key: ValueKey(incidencia.id),
+                  incidencia: incidencia,
+                  dias: diasSinAtender(incidencia, controlador.ahora),
+                  seleccionada:
+                      amplia && controlador.seleccionada?.id == incidencia.id,
+                  alTocar: () {
+                    controlador.seleccionar(incidencia.id);
+                    if (amplia) return;
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DetalleScreen(id: incidencia.id),
+                      ),
+                    );
+                  },
+                );
+              },
             ),
           },
         ),
       ],
-    );
-  }
-}
-
-class _Elemento extends StatelessWidget {
-  const _Elemento(this.incidencia);
-
-  final Incidencia incidencia;
-
-  @override
-  Widget build(BuildContext context) {
-    final controlador = context.watch<IncidenciasController>();
-    final amplia = esPantallaAmplia(context);
-    final espera = incidencia.estaAtendida
-        ? incidencia.gravedad.etiqueta
-        : textoEspera(diasSinAtender(incidencia, controlador.ahora));
-
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        selected: amplia && controlador.seleccionada?.id == incidencia.id,
-        leading: Icon(iconoDeTipo(incidencia.tipo)),
-        title: Text(
-          incidencia.detalleLugar,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        subtitle: Text('${incidencia.zona.etiqueta}\n$espera'),
-        isThreeLine: true,
-        trailing: EtiquetaEstado(incidencia.estado),
-        onTap: () {
-          controlador.seleccionar(incidencia.id);
-          if (amplia) return;
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => DetalleScreen(id: incidencia.id),
-            ),
-          );
-        },
-      ),
     );
   }
 }

@@ -3,11 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../logic/filtros.dart';
 import '../logic/incidencias_controller.dart';
-import '../logic/prioridad.dart';
 import '../models/incidencia.dart';
+import '../theme/tema.dart';
 import '../widgets/comunes.dart';
+import '../widgets/mapa_prioridad.dart';
 
-/// Indicador: totales por estado y zonas ordenadas por prioridad.
+/// Indicador: mapa de prioridad por zona y totales por estado.
 class ResumenScreen extends StatelessWidget {
   const ResumenScreen({super.key, required this.alElegirZona});
 
@@ -19,68 +20,66 @@ class ResumenScreen extends StatelessWidget {
     final controlador = context.watch<IncidenciasController>();
     final zonas = controlador.resumenPorZona;
     final totales = controlador.totales;
-    final textos = Theme.of(context).textTheme;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 96),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 800),
+          constraints: const BoxConstraints(maxWidth: 900),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
+            spacing: 16,
             children: [
-              Row(
-                spacing: 8,
-                children: [
-                  for (final estado in EstadoIncidencia.values)
-                    Expanded(
-                      child: _Total(
-                        key: Key('total-${estado.name}'),
-                        nombre: estado.etiqueta,
-                        cantidad: totales[estado]!,
-                      ),
-                    ),
-                ],
-              ),
               if (zonas.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.all(32),
-                  child: Text(
-                    'No hay incidencias por atender',
-                    textAlign: TextAlign.center,
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 40),
+                  child: Column(
+                    spacing: 12,
+                    children: [
+                      const Icon(
+                        Icons.check_circle,
+                        size: 72,
+                        color: Paleta.resuelto,
+                      ),
+                      Text(
+                        'No hay incidencias por atender',
+                        textAlign: TextAlign.center,
+                        style: rotulo(30),
+                      ),
+                    ],
                   ),
                 )
               else ...[
-                Card(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  child: ListTile(
-                    leading: const Icon(Icons.priority_high),
-                    title: const Text('Atender primero'),
-                    subtitle: Text(
-                      zonas.first.zona.etiqueta,
-                      style: textos.titleLarge,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
+                  children: [
+                    Text(
+                      'Atender primero: ${zonas.first.zona.etiqueta}',
+                      style: rotulo(34),
                     ),
-                  ),
+                    Text(
+                      'Su reporte más antiguo: '
+                      '${textoEspera(zonas.first.diasMasAntiguo).toLowerCase()}. '
+                      'Toca una zona para ver sus incidencias.',
+                      style: const TextStyle(color: Paleta.tintaSuave),
+                    ),
+                  ],
                 ),
-                Text('Sin atender por zona', style: textos.titleMedium),
-                for (final resumen in zonas)
-                  _BarraZona(
-                    resumen: resumen,
-                    maximo: zonas.first.puntaje,
-                    alTocar: () {
-                      controlador.filtrar(
-                        FiltroIncidencias(zona: resumen.zona),
-                      );
-                      alElegirZona();
-                    },
-                  ),
-                Text(
-                  'Puntos = peso de la gravedad (baja 1, media 2, alta 3) × '
-                  '(1 + días sin atender).',
-                  style: textos.bodySmall,
+                MapaPrioridad(
+                  zonas: zonas,
+                  alElegir: (resumen) {
+                    controlador.filtrar(FiltroIncidencias(zona: resumen.zona));
+                    alElegirZona();
+                  },
+                ),
+                const Text(
+                  'Cada incidencia suma el peso de su gravedad (baja 1, '
+                  'media 2, alta 3) multiplicado por 1 más sus días de espera.',
+                  style: TextStyle(fontSize: 13, color: Paleta.tintaSuave),
                 ),
               ],
+              _Totales(totales),
             ],
           ),
         ),
@@ -89,75 +88,74 @@ class ResumenScreen extends StatelessWidget {
   }
 }
 
-class _Total extends StatelessWidget {
-  const _Total({super.key, required this.nombre, required this.cantidad});
+/// Barra repartida según el estado de todas las incidencias, con sus cifras.
+class _Totales extends StatelessWidget {
+  const _Totales(this.totales);
 
-  final String nombre;
-  final int cantidad;
+  final Map<EstadoIncidencia, int> totales;
+
+  static Color _color(EstadoIncidencia estado) => switch (estado) {
+    EstadoIncidencia.pendiente => Paleta.alerta,
+    EstadoIncidencia.enProceso => Paleta.luz,
+    EstadoIncidencia.atendida => Paleta.resuelto,
+  };
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          children: [
-            Text(
-              '$cantidad',
-              style: Theme.of(context).textTheme.headlineMedium,
+    final hayDatos = totales.values.any((n) => n > 0);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Text('Todas las incidencias', style: rotulo(22)),
+          if (hayDatos)
+            SizedBox(
+              height: 16,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 2,
+                children: [
+                  for (final estado in EstadoIncidencia.values)
+                    if (totales[estado]! > 0)
+                      Expanded(
+                        flex: totales[estado]!,
+                        child: ColoredBox(color: _color(estado)),
+                      ),
+                ],
+              ),
             ),
-            Text(nombre, textAlign: TextAlign.center),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Fila del gráfico: la barra es proporcional a la zona con más puntos.
-class _BarraZona extends StatelessWidget {
-  const _BarraZona({
-    required this.resumen,
-    required this.maximo,
-    required this.alTocar,
-  });
-
-  final ResumenZona resumen;
-  final int maximo;
-  final VoidCallback alTocar;
-
-  @override
-  Widget build(BuildContext context) {
-    final cantidad = resumen.pendientes == 1
-        ? '1 incidencia'
-        : '${resumen.pendientes} incidencias';
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: alTocar,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 6,
+          Row(
             children: [
-              Text(
-                resumen.zona.etiqueta,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              LinearProgressIndicator(
-                value: resumen.puntaje / maximo,
-                minHeight: 10,
-                borderRadius: BorderRadius.circular(4),
-                semanticsLabel: 'Prioridad de ${resumen.zona.etiqueta}',
-              ),
-              Text(
-                '${resumen.puntaje} puntos · $cantidad · '
-                'la más antigua: ${textoEspera(resumen.diasMasAntiguo).toLowerCase()}',
-              ),
+              for (final estado in EstadoIncidencia.values)
+                Expanded(
+                  child: Column(
+                    key: Key('total-${estado.name}'),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${totales[estado]}', style: rotulo(40)),
+                      Row(
+                        spacing: 6,
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            color: _color(estado),
+                          ),
+                          Flexible(child: Text(estado.etiqueta)),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'data/auth_repository.dart';
 import 'data/incidencia_repository.dart';
 import 'logic/incidencias_controller.dart';
 import 'screens/inicio_screen.dart';
+import 'theme/tema.dart';
 
 /// App completa. Recibe los repositorios para poder cambiar de dónde salen los
 /// datos (servidor o memoria) sin tocar las pantallas.
@@ -23,12 +24,7 @@ class AquaLuzApp extends StatelessWidget {
       child: MaterialApp(
         title: 'AquaLuz Campus',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF00796B)),
-          inputDecorationTheme: const InputDecorationTheme(
-            border: OutlineInputBorder(),
-          ),
-        ),
+        theme: crearTema(),
         home: const InicioScreen(),
       ),
     );

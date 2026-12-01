@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../logic/incidencias_controller.dart';
 import '../logic/validadores.dart';
 import '../models/incidencia.dart';
+import '../widgets/comunes.dart';
+import '../widgets/selector_fichas.dart';
 
 /// Registra una incidencia nueva o edita [incidencia].
 class FormularioScreen extends StatefulWidget {
@@ -96,28 +98,26 @@ class _FormularioScreenState extends State<FormularioScreen> {
                 key: _formulario,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 16,
+                  spacing: 24,
                   children: [
-                    DropdownButtonFormField<TipoIncidencia>(
+                    SelectorFichas<TipoIncidencia>(
+                      titulo: '¿Qué encontraste?',
+                      opciones: TipoIncidencia.values,
+                      etiqueta: (t) => t.etiqueta,
+                      adorno: (t, color) =>
+                          Icon(iconoDeTipo(t), color: color, size: 36),
+                      colores: coloresDeTipo,
+                      enFila: true,
                       initialValue: _tipo,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Tipo'),
-                      items: [
-                        for (final t in TipoIncidencia.values)
-                          DropdownMenuItem(value: t, child: Text(t.etiqueta)),
-                      ],
-                      onChanged: (v) => _tipo = v,
+                      alElegir: (v) => _tipo = v,
                       validator: (v) => validarSeleccion(v, 'el tipo'),
                     ),
-                    DropdownButtonFormField<Zona>(
+                    SelectorFichas<Zona>(
+                      titulo: '¿En qué zona?',
+                      opciones: Zona.values,
+                      etiqueta: (z) => z.etiqueta,
                       initialValue: _zona,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Zona'),
-                      items: [
-                        for (final z in Zona.values)
-                          DropdownMenuItem(value: z, child: Text(z.etiqueta)),
-                      ],
-                      onChanged: (v) => _zona = v,
+                      alElegir: (v) => _zona = v,
                       validator: (v) => validarSeleccion(v, 'la zona'),
                     ),
                     TextFormField(
@@ -130,15 +130,14 @@ class _FormularioScreenState extends State<FormularioScreen> {
                       ),
                       validator: validarDetalleLugar,
                     ),
-                    DropdownButtonFormField<Gravedad>(
+                    SelectorFichas<Gravedad>(
+                      titulo: '¿Qué tan grave es?',
+                      opciones: Gravedad.values,
+                      etiqueta: (g) => g.etiqueta,
+                      adorno: (g, color) => MedidorGravedad(g, color: color),
+                      enFila: true,
                       initialValue: _gravedad,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Gravedad'),
-                      items: [
-                        for (final g in Gravedad.values)
-                          DropdownMenuItem(value: g, child: Text(g.etiqueta)),
-                      ],
-                      onChanged: (v) => _gravedad = v,
+                      alElegir: (v) => _gravedad = v,
                       validator: (v) => validarSeleccion(v, 'la gravedad'),
                     ),
                     TextFormField(

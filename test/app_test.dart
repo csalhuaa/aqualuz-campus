@@ -2,6 +2,7 @@ import 'package:aqualuz_campus/app.dart';
 import 'package:aqualuz_campus/data/memoria/auth_repository_memoria.dart';
 import 'package:aqualuz_campus/data/memoria/incidencia_repository_memoria.dart';
 import 'package:aqualuz_campus/models/incidencia.dart';
+import 'package:aqualuz_campus/widgets/ficha_incidencia.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -36,10 +37,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> elegir<T>(WidgetTester tester, String opcion) async {
-    await tocar(tester, find.byType(DropdownButtonFormField<T>));
-    await tocar(tester, find.text(opcion).last);
-  }
+  Future<void> elegir(WidgetTester tester, Object opcion) =>
+      tocar(tester, find.byKey(Key('opcion-$opcion')));
 
   testWidgets('muestra el estado de lista vacía', (tester) async {
     await abrir(tester);
@@ -66,10 +65,10 @@ void main() {
   ) async {
     await abrir(tester);
     await tocar(tester, find.text('Reportar'));
-    await elegir<TipoIncidencia>(tester, 'Fuga de agua');
-    await elegir<Zona>(tester, 'Laboratorios');
+    await elegir(tester, TipoIncidencia.fugaAgua);
+    await elegir(tester, Zona.laboratorios);
     await tester.enterText(find.byKey(const Key('campoDetalle')), 'Baño 201');
-    await elegir<Gravedad>(tester, 'Alta');
+    await elegir(tester, Gravedad.alta);
     await tester.enterText(
       find.byKey(const Key('campoDescripcion')),
       'El caño no cierra y gotea',
@@ -83,7 +82,7 @@ void main() {
     await tocar(tester, find.text('Ingresar'));
 
     await tocar(tester, find.text('Baño 201'));
-    await tocar(tester, find.widgetWithText(ChoiceChip, 'Atendida'));
+    await tocar(tester, find.byKey(const Key('paso-atendida')));
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tocar(tester, find.text('Resumen'));
@@ -123,7 +122,7 @@ void main() {
 
     await tocar(tester, find.text('Baño del segundo piso'));
 
-    expect(find.byType(ListTile), findsOneWidget);
+    expect(find.byType(FichaIncidencia), findsOneWidget);
     expect(find.text('El caño no cierra y gotea sin parar'), findsOneWidget);
   });
 
@@ -138,11 +137,11 @@ void main() {
       ],
     );
     await tocar(tester, find.text('Resumen'));
-    expect(find.text('Atender primero'), findsOneWidget);
+    expect(find.text('Atender primero: Laboratorios'), findsOneWidget);
 
-    await tocar(tester, find.text('Biblioteca'));
+    await tocar(tester, find.byKey(const Key('zona-biblioteca')));
 
-    expect(find.byType(ListTile), findsOneWidget);
+    expect(find.byType(FichaIncidencia), findsOneWidget);
     expect(find.text('Limpiar'), findsOneWidget);
   });
 }

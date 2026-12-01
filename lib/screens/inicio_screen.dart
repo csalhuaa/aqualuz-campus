@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../logic/incidencias_controller.dart';
+import '../theme/tema.dart';
 import '../widgets/avisos.dart';
 import '../widgets/comunes.dart';
 import 'acceso_screen.dart';
@@ -59,16 +60,18 @@ class _InicioScreenState extends State<InicioScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('AquaLuz Campus'),
+        title: const _Marca(),
         actions: [
           if (controlador.esResponsable)
             TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: Paleta.luz),
               icon: const Icon(Icons.logout),
               label: const Text('Salir'),
               onPressed: controlador.cerrarSesion,
             )
           else
             TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: Colors.white),
               icon: const Icon(Icons.badge_outlined),
               label: const Text('Responsable'),
               onPressed: () => _abrir(const AccesoScreen()),
@@ -121,6 +124,37 @@ class _InicioScreenState extends State<InicioScreen> {
                   NavigationDestination(icon: Icon(s.icono), label: s.nombre),
               ],
             ),
+    );
+  }
+}
+
+/// Nombre de la app con los dos recursos que cuida.
+class _Marca extends StatelessWidget {
+  const _Marca();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget sello(IconData icono, Color fondo, Color color) => Container(
+      width: 26,
+      height: 32,
+      color: fondo,
+      child: Icon(icono, size: 18, color: color),
+    );
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(
+          child: Row(
+            children: [
+              sello(Icons.water_drop, Paleta.agua, Colors.white),
+              sello(Icons.lightbulb, Paleta.luz, Paleta.tinta),
+            ],
+          ),
+        ),
+        const SizedBox(width: 10),
+        const Flexible(child: Text('AquaLuz', overflow: TextOverflow.ellipsis)),
+      ],
     );
   }
 }

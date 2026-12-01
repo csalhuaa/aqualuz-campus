@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../models/incidencia.dart';
+import '../theme/tema.dart';
 
 /// A partir de este ancho se muestra la distribución de pantalla amplia.
 const double anchoAmplio = 840;
@@ -25,8 +26,14 @@ String textoEspera(int dias) => switch (dias) {
 };
 
 IconData iconoDeTipo(TipoIncidencia tipo) => switch (tipo) {
-  TipoIncidencia.fugaAgua => Icons.water_drop_outlined,
-  TipoIncidencia.energiaEncendida => Icons.lightbulb_outline,
+  TipoIncidencia.fugaAgua => Icons.water_drop,
+  TipoIncidencia.energiaEncendida => Icons.lightbulb,
+};
+
+/// Color de fondo del tipo y color que contrasta sobre él.
+(Color, Color) coloresDeTipo(TipoIncidencia tipo) => switch (tipo) {
+  TipoIncidencia.fugaAgua => (Paleta.agua, Colors.white),
+  TipoIncidencia.energiaEncendida => (Paleta.luz, Paleta.tinta),
 };
 
 /// Mensaje centrado para listas vacías y errores.
@@ -49,10 +56,22 @@ class MensajeCentral extends StatelessWidget {
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: 12,
+          spacing: 16,
           children: [
-            Icon(icono, size: 48, color: Theme.of(context).colorScheme.outline),
-            Text(texto, textAlign: TextAlign.center),
+            Container(
+              width: 88,
+              height: 88,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icono, size: 40, color: Paleta.agua),
+            ),
+            Text(
+              texto,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, height: 1.4),
+            ),
             ?accion,
           ],
         ),
@@ -61,38 +80,72 @@ class MensajeCentral extends StatelessWidget {
   }
 }
 
-/// Etiqueta de color según el estado.
+/// Estado con color y forma propios, para distinguirlo sin depender del color.
 class EtiquetaEstado extends StatelessWidget {
   const EtiquetaEstado(this.estado, {super.key});
 
   final EstadoIncidencia estado;
 
+  static IconData icono(EstadoIncidencia estado) => switch (estado) {
+    EstadoIncidencia.pendiente => Icons.radio_button_unchecked,
+    EstadoIncidencia.enProceso => Icons.timelapse,
+    EstadoIncidencia.atendida => Icons.check_circle,
+  };
+
   @override
   Widget build(BuildContext context) {
-    final colores = Theme.of(context).colorScheme;
-    final (fondo, texto) = switch (estado) {
-      EstadoIncidencia.pendiente => (
-        colores.errorContainer,
-        colores.onErrorContainer,
-      ),
-      EstadoIncidencia.enProceso => (
-        colores.tertiaryContainer,
-        colores.onTertiaryContainer,
-      ),
-      EstadoIncidencia.atendida => (
-        colores.secondaryContainer,
-        colores.onSecondaryContainer,
-      ),
+    final color = switch (estado) {
+      EstadoIncidencia.pendiente => Paleta.alerta,
+      EstadoIncidencia.enProceso => Paleta.tinta,
+      EstadoIncidencia.atendida => Paleta.resuelto,
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: fondo,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        estado.etiqueta,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: texto),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        Icon(icono(estado), size: 16, color: color),
+        Text(
+          estado.etiqueta,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: color,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Medidor de tres segmentos: cuantos más llenos, más grave.
+class MedidorGravedad extends StatelessWidget {
+  const MedidorGravedad(this.gravedad, {super.key, this.color});
+
+  final Gravedad gravedad;
+
+  /// Color de los segmentos llenos; por defecto depende de la gravedad.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final lleno =
+        color ?? (gravedad == Gravedad.alta ? Paleta.alerta : Paleta.tinta);
+    return Semantics(
+      label: 'Gravedad ${gravedad.etiqueta.toLowerCase()}',
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        spacing: 2,
+        children: [
+          for (var nivel = 1; nivel <= 3; nivel++)
+            Container(
+              width: 6,
+              height: 4.0 + nivel * 4,
+              color: nivel <= gravedad.peso
+                  ? lleno
+                  : lleno.withValues(alpha: 0.22),
+            ),
+        ],
       ),
     );
   }
