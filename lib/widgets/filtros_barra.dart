@@ -67,7 +67,7 @@ class _Selector<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 175,
+      width: 170,
       child: DropdownButton<T?>(
         value: valor,
         isExpanded: true,

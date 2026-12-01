@@ -1,11 +1,11 @@
 {
-    "name": "aqualuz_campus",
-    "short_name": "aqualuz_campus",
+    "name": "AquaLuz Campus",
+    "short_name": "AquaLuz",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Reporte de fugas de agua y consumo innecesario de energía en el campus",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
