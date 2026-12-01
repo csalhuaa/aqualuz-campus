@@ -30,6 +30,16 @@ IconData iconoDeTipo(TipoIncidencia tipo) => switch (tipo) {
   TipoIncidencia.energiaEncendida => Icons.lightbulb,
 };
 
+IconData iconoDeZona(Zona zona) => switch (zona) {
+  Zona.aulas => Icons.school_outlined,
+  Zona.laboratorios => Icons.science_outlined,
+  Zona.biblioteca => Icons.local_library_outlined,
+  Zona.comedor => Icons.restaurant,
+  Zona.serviciosHigienicos => Icons.wc,
+  Zona.areasVerdes => Icons.park_outlined,
+  Zona.oficinas => Icons.business_center_outlined,
+};
+
 /// Color de fondo del tipo y color que contrasta sobre él.
 (Color, Color) coloresDeTipo(TipoIncidencia tipo) => switch (tipo) {
   TipoIncidencia.fugaAgua => (Paleta.agua, Colors.white),

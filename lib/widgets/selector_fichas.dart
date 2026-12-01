@@ -13,6 +13,7 @@ class SelectorFichas<T> extends FormField<T> {
     Widget Function(T opcion, Color color)? adorno,
     (Color, Color) Function(T)? colores,
     bool enFila = false,
+    bool enCuadricula = false,
     super.initialValue,
     super.validator,
   }) : super(
@@ -43,20 +44,30 @@ class SelectorFichas<T> extends FormField<T> {
                    },
                    child: Padding(
                      padding: const EdgeInsets.symmetric(
-                       horizontal: 14,
-                       vertical: 12,
+                       horizontal: 12,
+                       vertical: 8,
                      ),
-                     child: Column(
+                     // En cuadrícula el adorno va al lado; si no, encima.
+                     child: Flex(
+                       direction: enCuadricula
+                           ? Axis.horizontal
+                           : Axis.vertical,
                        mainAxisSize: MainAxisSize.min,
-                       spacing: 6,
+                       mainAxisAlignment: MainAxisAlignment.center,
+                       spacing: enCuadricula ? 8 : 6,
                        children: [
                          if (adorno != null) adorno(opcion, texto),
-                         Text(
-                           etiqueta(opcion),
-                           textAlign: TextAlign.center,
-                           style: TextStyle(
-                             color: texto,
-                             fontWeight: FontWeight.w700,
+                         Flexible(
+                           fit: enCuadricula ? FlexFit.tight : FlexFit.loose,
+                           child: Text(
+                             etiqueta(opcion),
+                             textAlign: enCuadricula
+                                 ? TextAlign.start
+                                 : TextAlign.center,
+                             style: TextStyle(
+                               color: texto,
+                               fontWeight: FontWeight.w700,
+                             ),
                            ),
                          ),
                        ],
@@ -82,6 +93,22 @@ class SelectorFichas<T> extends FormField<T> {
                        for (final o in opciones) Expanded(child: ficha(o)),
                      ],
                    ),
+                 )
+               else if (enCuadricula)
+                 LayoutBuilder(
+                   builder: (context, limites) {
+                     final columnas = limites.maxWidth >= 520 ? 3 : 2;
+                     final ancho =
+                         (limites.maxWidth - 8 * (columnas - 1)) / columnas;
+                     return Wrap(
+                       spacing: 8,
+                       runSpacing: 8,
+                       children: [
+                         for (final o in opciones)
+                           SizedBox(width: ancho, height: 64, child: ficha(o)),
+                       ],
+                     );
+                   },
                  )
                else
                  Wrap(

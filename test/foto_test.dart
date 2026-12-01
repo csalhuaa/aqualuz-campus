@@ -46,6 +46,8 @@ void main() {
     tester,
   ) async {
     final repositorio = await abrirFormulario(tester, pixel);
+    await tocar(tester, find.text('Elegir imagen'));
+    expect(find.bySemanticsLabel('Foto elegida'), findsOneWidget);
     await tocar(tester, find.byKey(Key('opcion-${TipoIncidencia.fugaAgua}')));
     await tocar(tester, find.byKey(Key('opcion-${Zona.comedor}')));
     await tester.enterText(find.byKey(const Key('campoDetalle')), 'Lavadero');
@@ -54,9 +56,6 @@ void main() {
       find.byKey(const Key('campoDescripcion')),
       'Gotea sin parar',
     );
-    await tocar(tester, find.text('Elegir imagen'));
-    expect(find.bySemanticsLabel('Foto elegida'), findsOneWidget);
-
     await tocar(tester, find.text('Registrar'));
     // Los datos se leen fuera del reloj simulado de las pruebas.
     await tester.runAsync(() async {
