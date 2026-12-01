@@ -1,0 +1,67 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function haySesion() {
+      return request.auth != null;
+    }
+
+    // Es responsable quien tiene un documento en la colección "responsables",
+    // creado a mano desde la consola de Firebase.
+    function esResponsable() {
+      return haySesion() &&
+        exists(/databases/$(database)/documents/responsables/$(request.auth.uid));
+    }
+
+    function textoValido(valor, minimo, maximo) {
+      return valor is string && valor.size() >= minimo && valor.size() <= maximo;
+    }
+
+    // Las mismas condiciones que valida el formulario de la app.
+    function incidenciaValida(d) {
+      return d.keys().hasOnly(['tipo', 'zona', 'detalleLugar', 'gravedad',
+            'descripcion', 'estado', 'fechaReporte', 'fechaAtencion',
+            'reportadoPor'])
+        && d.keys().hasAll(['tipo', 'zona', 'detalleLugar', 'gravedad',
+            'descripcion', 'estado', 'fechaReporte', 'fechaAtencion',
+            'reportadoPor'])
+        && d.tipo in ['fugaAgua', 'energiaEncendida']
+        && d.zona in ['aulas', 'laboratorios', 'biblioteca', 'comedor',
+            'serviciosHigienicos', 'areasVerdes', 'oficinas']
+        && d.gravedad in ['baja', 'media', 'alta']
+        && d.estado in ['pendiente', 'enProceso', 'atendida']
+        && textoValido(d.detalleLugar, 3, 80)
+        && textoValido(d.descripcion, 10, 300)
+        && d.fechaReporte is timestamp
+        && d.reportadoPor is string
+        // Solo las incidencias atendidas tienen fecha de atención.
+        && ((d.estado == 'atendida' && d.fechaAtencion is timestamp)
+            || (d.estado != 'atendida' && d.fechaAtencion == null));
+    }
+
+    match /incidencias/{id} {
+      allow read: if haySesion();
+
+      // Cualquiera reporta, a su nombre y como pendiente.
+      allow create: if haySesion()
+        && incidenciaValida(request.resource.data)
+        && request.resource.data.reportadoPor == request.auth.uid
+        && request.resource.data.estado == 'pendiente';
+
+      // Solo un responsable modifica, sin alterar el origen del reporte.
+      allow update: if esResponsable()
+        && incidenciaValida(request.resource.data)
+        && request.resource.data.reportadoPor == resource.data.reportadoPor
+        && request.resource.data.fechaReporte == resource.data.fechaReporte;
+
+      allow delete: if false;
+    }
+
+    // Cada cuenta puede consultar si es responsable. Nadie escribe desde la app.
+    match /responsables/{uid} {
+      allow get: if haySesion() && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
