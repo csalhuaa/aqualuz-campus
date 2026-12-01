@@ -15,8 +15,14 @@ class DetalleScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final incidencia = context.watch<IncidenciasController>().porId(id);
+    // La barra continúa el color de la cabecera del detalle.
+    final colores = incidencia == null ? null : coloresDeTipo(incidencia.tipo);
     return Scaffold(
-      appBar: AppBar(title: const Text('Detalle')),
+      appBar: AppBar(
+        backgroundColor: colores?.$1,
+        foregroundColor: colores?.$2,
+        scrolledUnderElevation: 0,
+      ),
       body: SafeArea(
         child: Column(
           children: [

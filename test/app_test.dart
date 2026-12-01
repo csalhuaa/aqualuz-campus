@@ -2,6 +2,7 @@ import 'package:aqualuz_campus/app.dart';
 import 'package:aqualuz_campus/data/memoria/auth_repository_memoria.dart';
 import 'package:aqualuz_campus/data/memoria/incidencia_repository_memoria.dart';
 import 'package:aqualuz_campus/models/incidencia.dart';
+import 'package:aqualuz_campus/screens/detalle_screen.dart';
 import 'package:aqualuz_campus/widgets/ficha_incidencia.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -97,6 +98,38 @@ void main() {
     );
   });
 
+  testWidgets('el responsable avanza el estado y puede deshacerlo', (
+    tester,
+  ) async {
+    await abrir(tester, datos: [incidencia()]);
+    await tocar(tester, find.text('Baño del segundo piso'));
+    await tocar(tester, find.text('Entrar como responsable'));
+    await tester.enterText(find.byKey(const Key('campoCorreo')), correo);
+    await tester.enterText(find.byKey(const Key('campoClave')), clave);
+    await tocar(tester, find.text('Ingresar'));
+
+    await tocar(tester, find.text('Empezar atención'));
+    expect(find.text('Marcar como atendida'), findsOneWidget);
+
+    await tocar(tester, find.text('Deshacer'));
+    expect(find.text('Empezar atención'), findsOneWidget);
+  });
+
+  testWidgets('pide confirmación al salir de un formulario a medias', (
+    tester,
+  ) async {
+    await abrir(tester);
+    await tocar(tester, find.text('Reportar'));
+    await elegir(tester, Zona.comedor);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('¿Salir sin guardar?'), findsOneWidget);
+
+    await tocar(tester, find.text('Salir'));
+    expect(find.textContaining('Todavía no hay incidencias'), findsOneWidget);
+  });
+
   testWidgets('en pantalla estrecha abre el detalle en otra página', (
     tester,
   ) async {
@@ -107,7 +140,7 @@ void main() {
 
     await tocar(tester, find.text('Baño del segundo piso'));
 
-    expect(find.text('Detalle'), findsOneWidget);
+    expect(find.byType(DetalleScreen), findsOneWidget);
     expect(find.textContaining('Solo un responsable'), findsOneWidget);
   });
 

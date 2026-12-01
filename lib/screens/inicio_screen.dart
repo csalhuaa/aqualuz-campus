@@ -62,6 +62,21 @@ class _InicioScreenState extends State<InicioScreen> {
       appBar: AppBar(
         title: const _Marca(),
         actions: [
+          // En pantalla amplia, reportar va arriba para no tapar el detalle.
+          if (amplia && listo)
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Paleta.luz,
+                  foregroundColor: Paleta.tinta,
+                  minimumSize: const Size(64, 40),
+                ),
+                icon: const Icon(Icons.add),
+                label: const Text('Reportar'),
+                onPressed: () => _abrir(const FormularioScreen()),
+              ),
+            ),
           if (controlador.esResponsable)
             TextButton.icon(
               style: TextButton.styleFrom(foregroundColor: Paleta.luz),
@@ -107,7 +122,7 @@ class _InicioScreenState extends State<InicioScreen> {
           ],
         ),
       ),
-      floatingActionButton: listo
+      floatingActionButton: listo && !amplia
           ? FloatingActionButton.extended(
               icon: const Icon(Icons.add),
               label: const Text('Reportar'),

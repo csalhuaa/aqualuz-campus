@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../logic/incidencias_controller.dart';
 import '../logic/prioridad.dart';
 import '../models/incidencia.dart';
+import '../screens/acceso_screen.dart';
 import '../screens/formulario_screen.dart';
 import '../theme/tema.dart';
 import 'comunes.dart';
@@ -15,6 +16,31 @@ class DetalleIncidencia extends StatelessWidget {
   const DetalleIncidencia(this.incidencia, {super.key});
 
   final Incidencia incidencia;
+
+  /// Cambia el estado y ofrece deshacerlo, por si fue un toque equivocado.
+  void _cambiarEstado(BuildContext context, EstadoIncidencia estado) {
+    final anterior = incidencia.estado;
+    if (estado == anterior) return;
+    final controlador = context.read<IncidenciasController>();
+    if (!controlador.cambiarEstado(incidencia, estado)) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Estado: ${estado.etiqueta}'),
+          persist: false,
+          action: SnackBarAction(
+            label: 'Deshacer',
+            textColor: Paleta.luz,
+            onPressed: () {
+              final actual = controlador.porId(incidencia.id);
+              if (actual != null) controlador.cambiarEstado(actual, anterior);
+            },
+          ),
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,10 +71,15 @@ class DetalleIncidencia extends StatelessWidget {
                 RecorridoEstado(
                   actual: incidencia.estado,
                   alElegir: controlador.esResponsable
-                      ? (estado) =>
-                            controlador.cambiarEstado(incidencia, estado)
+                      ? (estado) => _cambiarEstado(context, estado)
                       : null,
                 ),
+                // El siguiente paso habitual, como botón principal.
+                if (controlador.esResponsable && !incidencia.estaAtendida)
+                  _SiguientePaso(
+                    actual: incidencia.estado,
+                    alElegir: (estado) => _cambiarEstado(context, estado),
+                  ),
                 Wrap(
                   spacing: 32,
                   runSpacing: 16,
@@ -90,16 +121,50 @@ class DetalleIncidencia extends StatelessWidget {
                       ),
                     ),
                   )
-                else
+                else ...[
                   const Text(
-                    'Solo un responsable puede editar o cambiar el estado. '
-                    'Usa el botón de acceso de la parte superior.',
+                    'Solo un responsable puede editar o cambiar el estado.',
                     style: TextStyle(color: Paleta.tintaSuave),
                   ),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.badge_outlined),
+                    label: const Text('Entrar como responsable'),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const AccesoScreen(),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SiguientePaso extends StatelessWidget {
+  const _SiguientePaso({required this.actual, required this.alElegir});
+
+  final EstadoIncidencia actual;
+  final ValueChanged<EstadoIncidencia> alElegir;
+
+  @override
+  Widget build(BuildContext context) {
+    final empezar = actual == EstadoIncidencia.pendiente;
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton.icon(
+        style: empezar
+            ? null
+            : FilledButton.styleFrom(backgroundColor: Paleta.resuelto),
+        icon: Icon(empezar ? Icons.build : Icons.check_circle),
+        label: Text(empezar ? 'Empezar atención' : 'Marcar como atendida'),
+        onPressed: () => alElegir(
+          empezar ? EstadoIncidencia.enProceso : EstadoIncidencia.atendida,
+        ),
       ),
     );
   }

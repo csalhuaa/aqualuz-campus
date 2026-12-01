@@ -17,6 +17,7 @@ class _AccesoScreenState extends State<AccesoScreen> {
   final _correo = TextEditingController();
   final _clave = TextEditingController();
   bool _enviando = false;
+  bool _verClave = false;
 
   @override
   void dispose() {
@@ -71,9 +72,19 @@ class _AccesoScreenState extends State<AccesoScreen> {
                     TextFormField(
                       key: const Key('campoClave'),
                       controller: _clave,
-                      obscureText: true,
-                      decoration: const InputDecoration(
+                      obscureText: !_verClave,
+                      decoration: InputDecoration(
                         labelText: 'Contraseña',
+                        suffixIcon: IconButton(
+                          tooltip: _verClave
+                              ? 'Ocultar contraseña'
+                              : 'Mostrar contraseña',
+                          icon: Icon(
+                            _verClave ? Icons.visibility_off : Icons.visibility,
+                          ),
+                          onPressed: () =>
+                              setState(() => _verClave = !_verClave),
+                        ),
                       ),
                       validator: validarClave,
                       onFieldSubmitted: (_) => _entrar(),

@@ -86,6 +86,13 @@ class FichaIncidencia extends StatelessWidget {
                               ],
                             ),
                             EtiquetaEstado(incidencia.estado),
+                            if (incidencia.tieneFoto)
+                              const Icon(
+                                Icons.photo_camera,
+                                size: 18,
+                                color: Paleta.tintaSuave,
+                                semanticLabel: 'Con foto',
+                              ),
                           ],
                         ),
                       ],
