@@ -1,0 +1,6 @@
+Ejecutado: 01/12/2026 08:11
+Orden: flutter analyze
+Código de salida: 0
+
+Analyzing aqualuz_campus...                                     
+No issues found! (ran in 11.8s)

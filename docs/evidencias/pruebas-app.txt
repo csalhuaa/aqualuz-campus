@@ -1,0 +1,45 @@
+Ejecutado: 01/12/2026 08:12
+Orden: flutter test --reporter expanded --concurrency=1
+Código de salida: 0
+
+00:00 +0: loading test/app_test.dart
+00:00 +0: test/app_test.dart: muestra el estado de lista vacía
+00:02 +1: test/app_test.dart: un formulario vacío muestra los errores y no guarda
+00:04 +2: test/app_test.dart: registrar, atender como responsable y ver el resumen
+00:06 +3: test/app_test.dart: el responsable avanza el estado y puede deshacerlo
+00:07 +4: test/app_test.dart: pide confirmación al salir de un formulario a medias
+00:08 +5: test/app_test.dart: en pantalla estrecha abre el detalle en otra página
+00:08 +6: test/app_test.dart: en pantalla amplia muestra lista y detalle juntos
+00:08 +7: test/app_test.dart: el resumen indica la zona prioritaria y filtra al tocarla
+00:09 +8: loading test/data/firebase_test.dart
+00:10 +8: test/data/firebase_test.dart: lee un documento convirtiendo las fechas de Firestore
+00:10 +9: test/data/firebase_test.dart: descarta un documento dañado
+00:10 +10: test/data/firebase_test.dart: explica los errores de acceso en español
+00:10 +11: loading test/foto_test.dart
+00:12 +11: test/foto_test.dart: adjunta una foto al reporte y la muestra en el detalle
+00:17 +12: test/foto_test.dart: rechaza una foto demasiado pesada
+00:17 +13: loading test/logic/incidencias_controller_test.dart
+00:18 +13: test/logic/incidencias_controller_test.dart: flujo central: registrar, filtrar, atender y ver el indicador
+00:18 +14: test/logic/incidencias_controller_test.dart: quien no es responsable no puede cambiar el estado
+00:18 +15: test/logic/incidencias_controller_test.dart: muestra el error de acceso y permite cerrar sesión
+00:18 +16: test/logic/incidencias_controller_test.dart: informa una falla de carga y se recupera al reintentar
+00:18 +17: test/logic/incidencias_controller_test.dart: guardar no espera al servidor y avisa si luego falla
+00:18 +18: test/logic/incidencias_controller_test.dart: ignora las respuestas que llegan después de cerrarse
+00:18 +19: loading test/logic/prioridad_test.dart
+00:19 +19: test/logic/prioridad_test.dart: cuenta días de calendario y nunca valores negativos
+00:19 +20: test/logic/prioridad_test.dart: prioriza como en el ejemplo del alcance
+00:19 +21: test/logic/prioridad_test.dart: las atendidas no suman y las zonas sin pendientes no aparecen
+00:19 +22: test/logic/prioridad_test.dart: en un empate va primero la zona con más incidencias
+00:19 +23: test/logic/prioridad_test.dart: combina los filtros y permite quitar uno solo
+00:19 +24: loading test/logic/validadores_test.dart
+00:20 +24: test/logic/validadores_test.dart: el detalle del lugar exige entre 3 y 80 caracteres
+00:20 +25: test/logic/validadores_test.dart: la descripción exige entre 10 y 300 caracteres
+00:20 +26: test/logic/validadores_test.dart: las listas desplegables son obligatorias
+00:20 +27: test/logic/validadores_test.dart: valida el correo y la contraseña
+00:20 +28: loading test/mapa_prioridad_test.dart
+00:21 +28: test/mapa_prioridad_test.dart: el mapa reparte el área en proporción a cada peso, sin huecos
+00:21 +29: loading test/models/incidencia_test.dart
+00:23 +29: test/models/incidencia_test.dart: se guarda y se recupera sin perder datos
+00:23 +30: test/models/incidencia_test.dart: al atender registra la fecha y la conserva si ya estaba atendida
+00:23 +31: test/models/incidencia_test.dart: al reabrir borra la fecha de atención
+00:23 +32: All tests passed!

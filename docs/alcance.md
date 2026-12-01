@@ -4,7 +4,11 @@
 
 ## Necesidad
 
-Las fugas de agua y las luces o equipos encendidos sin uso no tienen seguimiento en el campus, y no se sabe qué atender primero.
+Las fugas de agua y las luces o equipos encendidos sin uso no tienen seguimiento en el campus: quien los ve no sabe dónde avisar, y quien puede resolverlos no sabe qué atender primero.
+
+## Objetivo
+
+Permitir que cualquier persona reporte el problema en menos de un minuto y que el responsable decida, con un criterio visible, qué zona atender primero.
 
 ## Usuarios
 
@@ -23,33 +27,34 @@ Las fugas de agua y las luces o equipos encendidos sin uso no tienen seguimiento
 | Gravedad | Baja, media, alta |
 | Descripción | Texto obligatorio (10 a 300 caracteres) |
 | Estado | Pendiente, en proceso, atendida |
-| Fechas | Reporte y atención |
+| Fechas | Reporte y atención (automáticas) |
 | Foto | Opcional, se adjunta al reportar; comprimida, hasta 700 KB |
 
-## Flujo que se demuestra
+## Flujo principal
 
 Registrar una incidencia → filtrar por zona, estado o tipo → marcarla como atendida → ver el cambio en el resumen.
 
 ## Indicador y decisión
 
-Incidencias sin atender por zona y días de espera. La prioridad de una zona es la suma, sobre sus incidencias sin atender, de:
+Incidencias sin atender por zona y días de espera. La prioridad de una zona es la suma, sobre sus incidencias sin atender (pendientes o en proceso), de:
 
 `peso de la gravedad (baja 1, media 2, alta 3) × (1 + días sin atender)`
 
-La zona con mayor puntaje se atiende primero.
+La zona con mayor puntaje se atiende primero. Ejemplo: una fuga de gravedad alta con 3 días de espera suma 3 × (1 + 3) = **12 puntos**.
 
 ## Vistas
 
-Listado, formulario y resumen. En pantalla ancha, el listado muestra además el detalle a un lado. El responsable tiene una pantalla de acceso.
+Listado, formulario y resumen. En pantalla ancha, el listado muestra además el detalle a un lado. Se suman la pantalla de acceso del responsable y la cámara.
 
 ## Persistencia
 
-Cloud Firestore, compartido entre Android y web, con caché local.
+Cloud Firestore, compartido entre Android y web, con copia local para trabajar sin conexión.
 
-## Ampliaciones
+## Ampliaciones incluidas
 
-Incluidas: mapa de prioridad en el resumen y foto opcional del lugar. La foto se guarda en Cloud Firestore, en una colección aparte, y se descarga solo al abrir el detalle.
+- Mapa de prioridad por zona en el resumen.
+- Foto opcional del lugar, tomada con la cámara o elegida de los archivos. Se guarda en Cloud Firestore, en una colección aparte, y se descarga solo al abrir el detalle.
 
 ## Fuera de alcance
 
-Registro de usuarios desde la app, mapas, GPS y notificaciones. Es un prototipo con datos de ejemplo, sin conexión con las oficinas reales de la universidad.
+Registro de usuarios desde la app, mapas, GPS y notificaciones. Es un prototipo, sin conexión con las oficinas reales de la universidad.
