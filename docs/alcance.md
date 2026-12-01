@@ -24,6 +24,7 @@ Las fugas de agua y las luces o equipos encendidos sin uso no tienen seguimiento
 | Descripción | Texto obligatorio (10 a 300 caracteres) |
 | Estado | Pendiente, en proceso, atendida |
 | Fechas | Reporte y atención |
+| Foto | Opcional, se adjunta al reportar; comprimida, hasta 700 KB |
 
 ## Flujo que se demuestra
 
@@ -47,7 +48,7 @@ Cloud Firestore, compartido entre Android y web, con caché local.
 
 ## Ampliaciones
 
-Gráfico en el resumen y foto del lugar, después de completar el flujo mínimo.
+Incluidas: mapa de prioridad en el resumen y foto opcional del lugar. La foto se guarda en Cloud Firestore, en una colección aparte, y se descarga solo al abrir el detalle.
 
 ## Fuera de alcance
 
