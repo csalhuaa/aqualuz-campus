@@ -6,10 +6,12 @@
 |---|---|---|
 | 1. Registro válido | Correcto | Pendiente |
 | 2. Registro inválido | Correcto | Pendiente |
-| 3. Recuperación de datos | Parcial | Pendiente |
-| 4. Flujo central en la segunda plataforma (Android) | No cubierto | Pendiente |
+| 3. Recuperación de datos | Parcial | Android: correcto. Web: pendiente |
+| 4. Flujo central en la segunda plataforma (Android) | No cubierto | Parcial: arranque, lectura y resumen |
 
 **Automático** significa que se ejecutó el 01/12/2026 en el entorno de pruebas de Flutter, con datos en memoria, o contra los emuladores locales de Firebase. No sustituye la comprobación en un navegador y en Android reales: esa se registra en las filas «Manual» cuando se realice.
+
+En Android, la app se compiló, instaló y abrió el 01/12/2026 en un emulador con Android 16 (1080 × 2400), conectada a la base real. Solo se consultaron datos.
 
 ## Resultados automáticos
 
@@ -84,9 +86,11 @@ Se vuelven a generar con `python tool/evidencias.py`.
 
 **Resultado obtenido (automático):** parcial. Se comprobó que una incidencia se guarda y se recupera sin perder datos y que los documentos de Firestore se leen correctamente. La recarga y el reinicio reales no se automatizan.
 
-**Evidencia manual:** guardar como `evidencias/caso3-antes.png` y `evidencias/caso3-despues.png`.
+**Resultado obtenido (manual, Android):** correcto. El 01/12/2026, en el emulador, se cerró la app por completo (sin proceso activo) y se abrió de nuevo: se mostró la misma incidencia, con su zona, gravedad, estado e indicador de foto. No se abrió la foto en esta prueba.
 
-**Resultado obtenido (manual):** _pendiente_
+<img src="evidencias/android-antes-de-cerrar.png" alt="Android antes de cerrar la app" width="240"> <img src="evidencias/android-despues-de-abrir.png" alt="Android después de volver a abrirla" width="240">
+
+**Resultado obtenido (manual, web):** _pendiente_ (guardar capturas como `evidencias/caso3-web-antes.png` y `evidencias/caso3-web-despues.png`).
 
 ---
 
@@ -106,9 +110,11 @@ Se vuelven a generar con `python tool/evidencias.py`.
 
 **Resultado obtenido (automático):** el flujo está cubierto en el entorno de pruebas, pero no en Android.
 
-**Evidencia manual:** capturas del equipo o emulador en `evidencias/caso4-*.png`.
+**Resultado obtenido (manual):** parcial. El 01/12/2026, en el emulador, la app arrancó, listó una incidencia ya existente en la base y el resumen la contó como atendida.
 
-**Resultado obtenido (manual):** _pendiente_
+<img src="evidencias/android-resumen.png" alt="Resumen en Android" width="240">
+
+**Pendiente:** registrar con la cámara, filtrar, atender como responsable y comprobar el cambio en la web. Guardar las capturas como `evidencias/caso4-*.png`.
 
 ---
 

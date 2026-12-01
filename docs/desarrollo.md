@@ -40,6 +40,7 @@ El detalle de cada cambio está en el historial (`git log`).
 | La web pierde los microsegundos de las fechas y las reglas rechazaban actualizaciones | Al actualizar no se reenvían el autor ni la fecha de reporte |
 | La base se crea por defecto en otra región | La región se declaró en `firebase.json` |
 | En la web de escritorio no había forma de usar la cámara | Cámara propia con el paquete `camera` |
+| Android no compilaba: Kotlin fallaba con el proyecto y la caché de paquetes en discos distintos | `kotlin.incremental=false` en `android/gradle.properties` |
 | La foto quedaba escondida al final del formulario | Se movió al inicio y el botón de envío quedó fijo |
 
 ## Limitaciones

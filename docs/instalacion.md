@@ -89,6 +89,7 @@ La contraseña se comparte por un medio privado.
 | Problema | Solución |
 |---|---|
 | El Android SDK está en una ruta con espacios | Crear un enlace a una ruta sin espacios e indicarla con `flutter config --android-sdk <ruta>` |
+| Kotlin falla con «Could not close incremental caches» | El proyecto ya incluye `kotlin.incremental=false`; ejecutar `flutter clean` y compilar de nuevo |
 | Error de permisos al reportar | Verificar que las reglas publicadas coincidan con `firestore.rules` y que el inicio anónimo esté habilitado |
 | El responsable no puede entrar | El identificador del documento en `responsables` debe ser exactamente el UID |
 | La cámara no abre | Revisar el permiso del navegador o de Android y pulsar **Reintentar** |
