@@ -34,7 +34,7 @@ void main() {
       AquaLuzApp(
         repositorio: repositorio,
         auth: AuthRepositoryMemoria(correo: 'a@b.pe', clave: 'x'),
-        elegirFoto: (_) async => foto,
+        elegirFoto: (_, _) async => foto,
       ),
     );
     await tester.pumpAndSettle();
