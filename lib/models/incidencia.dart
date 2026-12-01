@@ -59,6 +59,7 @@ class Incidencia {
     required this.reportadoPor,
     this.estado = EstadoIncidencia.pendiente,
     this.fechaAtencion,
+    this.tieneFoto = false,
   });
 
   /// Reconstruye una incidencia a partir de los datos guardados.
@@ -75,6 +76,7 @@ class Incidencia {
       fechaReporte: datos['fechaReporte'] as DateTime,
       fechaAtencion: datos['fechaAtencion'] as DateTime?,
       reportadoPor: datos['reportadoPor'] as String,
+      tieneFoto: datos['tieneFoto'] as bool? ?? false,
     );
   }
 
@@ -90,6 +92,9 @@ class Incidencia {
 
   /// Identificador de la sesión que registró la incidencia.
   final String reportadoPor;
+
+  /// La foto se guarda aparte y se pide solo al abrir el detalle.
+  final bool tieneFoto;
 
   bool get estaAtendida => estado == EstadoIncidencia.atendida;
 
@@ -112,6 +117,7 @@ class Incidencia {
       fechaReporte: fechaReporte,
       fechaAtencion: fechaAtencion,
       reportadoPor: reportadoPor,
+      tieneFoto: tieneFoto,
     );
   }
 
@@ -131,6 +137,7 @@ class Incidencia {
           ? fechaAtencion ?? ahora
           : null,
       reportadoPor: reportadoPor,
+      tieneFoto: tieneFoto,
     );
   }
 
@@ -145,6 +152,7 @@ class Incidencia {
       'fechaReporte': fechaReporte,
       'fechaAtencion': fechaAtencion,
       'reportadoPor': reportadoPor,
+      if (tieneFoto) 'tieneFoto': true,
     };
   }
 }

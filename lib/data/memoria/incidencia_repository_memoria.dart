@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import '../../models/incidencia.dart';
 import '../incidencia_repository.dart';
@@ -13,6 +14,7 @@ class IncidenciaRepositoryMemoria implements IncidenciaRepository {
   }
 
   final Map<String, Incidencia> _datos = {};
+  final Map<String, Uint8List> _fotos = {};
   final _cambios = StreamController<InstantaneaIncidencias>.broadcast();
   int _contador = 0;
 
@@ -32,7 +34,13 @@ class IncidenciaRepositoryMemoria implements IncidenciaRepository {
   String nuevoId() => 'local-${++_contador}';
 
   @override
-  Future<void> crear(Incidencia incidencia) async => _guardar(incidencia);
+  Future<void> crear(Incidencia incidencia, {Uint8List? foto}) async {
+    if (foto != null) _fotos[incidencia.id] = foto;
+    _guardar(incidencia);
+  }
+
+  @override
+  Future<Uint8List?> leerFoto(String id) async => _fotos[id];
 
   @override
   Future<void> actualizar(Incidencia incidencia) async => _guardar(incidencia);

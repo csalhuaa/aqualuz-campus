@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../models/incidencia.dart';
@@ -5,9 +7,12 @@ import '../incidencia_repository.dart';
 
 /// Incidencias guardadas en Cloud Firestore, compartidas entre plataformas.
 class FirestoreIncidenciaRepository implements IncidenciaRepository {
-  FirestoreIncidenciaRepository(FirebaseFirestore firestore)
-    : _coleccion = firestore.collection('incidencias');
+  FirestoreIncidenciaRepository(this._firestore)
+    : _coleccion = _firestore.collection('incidencias'),
+      _fotos = _firestore.collection('fotos');
 
+  final FirebaseFirestore _firestore;
+  final CollectionReference<Map<String, dynamic>> _fotos;
   final CollectionReference<Map<String, dynamic>> _coleccion;
 
   @override
@@ -31,8 +36,21 @@ class FirestoreIncidenciaRepository implements IncidenciaRepository {
   String nuevoId() => _coleccion.doc().id;
 
   @override
-  Future<void> crear(Incidencia incidencia) =>
-      _coleccion.doc(incidencia.id).set(incidencia.toMap());
+  Future<void> crear(Incidencia incidencia, {Uint8List? foto}) {
+    // En un mismo lote: se guardan las dos cosas o ninguna.
+    final lote = _firestore.batch()
+      ..set(_coleccion.doc(incidencia.id), incidencia.toMap());
+    if (foto != null) {
+      lote.set(_fotos.doc(incidencia.id), {'datos': Blob(foto)});
+    }
+    return lote.commit();
+  }
+
+  @override
+  Future<Uint8List?> leerFoto(String id) async {
+    final documento = await _fotos.doc(id).get();
+    return (documento.data()?['datos'] as Blob?)?.bytes;
+  }
 
   @override
   Future<void> actualizar(Incidencia incidencia) {

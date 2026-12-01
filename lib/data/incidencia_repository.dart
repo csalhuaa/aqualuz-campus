@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../models/incidencia.dart';
 
 /// Estado de los datos en un momento dado.
@@ -29,7 +31,11 @@ abstract interface class IncidenciaRepository {
   /// Identificador para una incidencia nueva.
   String nuevoId();
 
-  Future<void> crear(Incidencia incidencia);
+  /// Guarda la incidencia y, si se adjunta, su foto.
+  Future<void> crear(Incidencia incidencia, {Uint8List? foto});
+
+  /// Foto de una incidencia, o `null` si no tiene.
+  Future<Uint8List?> leerFoto(String id);
 
   Future<void> actualizar(Incidencia incidencia);
 }

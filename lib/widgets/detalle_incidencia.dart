@@ -7,6 +7,7 @@ import '../models/incidencia.dart';
 import '../screens/formulario_screen.dart';
 import '../theme/tema.dart';
 import 'comunes.dart';
+import 'foto_incidencia.dart';
 import 'recorrido_estado.dart';
 
 /// Datos completos de una incidencia y acciones del responsable.
@@ -39,6 +40,8 @@ class DetalleIncidencia extends StatelessWidget {
                   incidencia.descripcion,
                   style: const TextStyle(fontSize: 18, height: 1.45),
                 ),
+                if (incidencia.tieneFoto)
+                  FotoIncidencia(incidencia.id, key: ValueKey(incidencia.id)),
                 RecorridoEstado(
                   actual: incidencia.estado,
                   alElegir: controlador.esResponsable

@@ -22,7 +22,8 @@ service cloud.firestore {
     function incidenciaValida(d) {
       return d.keys().hasOnly(['tipo', 'zona', 'detalleLugar', 'gravedad',
             'descripcion', 'estado', 'fechaReporte', 'fechaAtencion',
-            'reportadoPor'])
+            'reportadoPor', 'tieneFoto'])
+        && d.get('tieneFoto', false) is bool
         && d.keys().hasAll(['tipo', 'zona', 'detalleLugar', 'gravedad',
             'descripcion', 'estado', 'fechaReporte', 'fechaAtencion',
             'reportadoPor'])
@@ -47,15 +48,38 @@ service cloud.firestore {
       allow create: if haySesion()
         && incidenciaValida(request.resource.data)
         && request.resource.data.reportadoPor == request.auth.uid
-        && request.resource.data.estado == 'pendiente';
+        && request.resource.data.estado == 'pendiente'
+        // Si anuncia una foto, debe guardarse en la misma operación.
+        && (!request.resource.data.get('tieneFoto', false)
+            || existsAfter(/databases/$(database)/documents/fotos/$(id)));
 
       // Solo un responsable modifica, sin alterar el origen del reporte.
       allow update: if esResponsable()
         && incidenciaValida(request.resource.data)
         && request.resource.data.reportadoPor == resource.data.reportadoPor
-        && request.resource.data.fechaReporte == resource.data.fechaReporte;
+        && request.resource.data.fechaReporte == resource.data.fechaReporte
+        && request.resource.data.get('tieneFoto', false)
+            == resource.data.get('tieneFoto', false);
 
       allow delete: if false;
+    }
+
+    // Fotos comprimidas, separadas para que el listado no las descargue.
+    match /fotos/{id} {
+      allow read: if haySesion();
+
+      // Solo junto con un reporte nuevo y propio, y de hasta 700 KB.
+      allow create: if haySesion()
+        && request.resource.data.keys().hasOnly(['datos'])
+        && request.resource.data.datos is bytes
+        && request.resource.data.datos.size() <= 700 * 1024
+        && !exists(/databases/$(database)/documents/incidencias/$(id))
+        && getAfter(/databases/$(database)/documents/incidencias/$(id))
+            .data.reportadoPor == request.auth.uid
+        && getAfter(/databases/$(database)/documents/incidencias/$(id))
+            .data.get('tieneFoto', false) == true;
+
+      allow update, delete: if false;
     }
 
     // Cada cuenta puede consultar si es responsable. Nadie escribe desde la app.

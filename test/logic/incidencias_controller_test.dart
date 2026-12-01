@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:aqualuz_campus/data/incidencia_repository.dart';
 import 'package:aqualuz_campus/data/memoria/auth_repository_memoria.dart';
@@ -19,7 +20,10 @@ class _RepositorioInestable implements IncidenciaRepository {
   String nuevoId() => 'nuevo';
 
   @override
-  Future<void> crear(Incidencia incidencia) => alEscribir();
+  Future<void> crear(Incidencia incidencia, {Uint8List? foto}) => alEscribir();
+
+  @override
+  Future<Uint8List?> leerFoto(String id) async => null;
 
   @override
   Future<void> actualizar(Incidencia incidencia) => alEscribir();

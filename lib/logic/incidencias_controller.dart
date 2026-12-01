@@ -127,6 +127,7 @@ class IncidenciasController extends ChangeNotifier {
     required String detalleLugar,
     required Gravedad gravedad,
     required String descripcion,
+    Uint8List? foto,
   }) {
     final sesion = _sesion;
     if (sesion == null) {
@@ -144,10 +145,13 @@ class IncidenciasController extends ChangeNotifier {
       descripcion: descripcion.trim(),
       fechaReporte: _ahora(),
       reportadoPor: sesion.uid,
+      tieneFoto: foto != null,
     );
-    _escribir(_repositorio.crear(incidencia));
+    _escribir(_repositorio.crear(incidencia, foto: foto));
     return incidencia;
   }
+
+  Future<Uint8List?> leerFoto(String id) => _repositorio.leerFoto(id);
 
   /// Corrige los datos de una incidencia. Solo para responsables.
   bool editar(

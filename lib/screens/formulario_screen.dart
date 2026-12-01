@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -5,6 +7,7 @@ import '../logic/incidencias_controller.dart';
 import '../logic/validadores.dart';
 import '../models/incidencia.dart';
 import '../widgets/comunes.dart';
+import '../widgets/selector_foto.dart';
 import '../widgets/selector_fichas.dart';
 
 /// Registra una incidencia nueva o edita [incidencia].
@@ -28,6 +31,7 @@ class _FormularioScreenState extends State<FormularioScreen> {
   late TipoIncidencia? _tipo = widget.incidencia?.tipo;
   late Zona? _zona = widget.incidencia?.zona;
   late Gravedad? _gravedad = widget.incidencia?.gravedad;
+  Uint8List? _foto;
 
   @override
   void dispose() {
@@ -50,6 +54,7 @@ class _FormularioScreenState extends State<FormularioScreen> {
             gravedad: _gravedad!,
             detalleLugar: _detalle.text,
             descripcion: _descripcion.text,
+            foto: _foto,
           ) !=
           null;
     } else {
@@ -152,6 +157,8 @@ class _FormularioScreenState extends State<FormularioScreen> {
                       ),
                       validator: validarDescripcion,
                     ),
+                    // La foto solo se adjunta al reportar.
+                    if (!editando) SelectorFoto(alCambiar: (f) => _foto = f),
                     FilledButton(
                       onPressed: _guardar,
                       child: Text(editando ? 'Guardar cambios' : 'Registrar'),

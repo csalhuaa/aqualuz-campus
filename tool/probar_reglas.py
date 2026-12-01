@@ -3,6 +3,7 @@
 Uso, desde la carpeta del proyecto:
     firebase emulators:exec --only auth,firestore "python tool/probar_reglas.py"
 """
+import base64
 import json
 import os
 import sys
@@ -113,6 +114,39 @@ esperar('nadie borra', pedir(f'{DOCS}/incidencias/uno', token=jefa, metodo='DELE
 esperar(
     'nadie se hace responsable',
     pedir(f'{DOCS}/responsables?documentId={uid}', {'fields': {}}, persona)[0],
+    False,
+)
+
+
+
+def con_foto(nombre, permitido, *, bytes_foto=1000, autor=uid, foto=True, reporte=True):
+    raiz = f'projects/{PROYECTO}/databases/(default)/documents'
+    escrituras = []
+    if reporte:
+        datos = incidencia(autor)
+        datos['fields']['tieneFoto'] = {'booleanValue': True}
+        escrituras.append({'update': {'name': f'{raiz}/incidencias/{nombre}', **datos}})
+    if foto:
+        contenido = base64.b64encode(bytes(bytes_foto)).decode()
+        escrituras.append({'update': {
+            'name': f'{raiz}/fotos/{nombre}',
+            'fields': {'datos': {'bytesValue': contenido}},
+        }})
+    estado, _ = pedir(f'{DOCS}:commit', {'writes': escrituras}, persona)
+    esperar(f'foto: {nombre}', estado, permitido)
+
+
+con_foto('con-reporte', True)
+con_foto('demasiado-grande', False, bytes_foto=701 * 1024)
+con_foto('anunciada-sin-foto', False, foto=False)
+con_foto('suelta', False, reporte=False)
+con_foto('uno', False, reporte=False)
+con_foto('autor-ajeno', False, autor='otra-persona')
+esperar('leer foto con sesión', pedir(f'{DOCS}/fotos/con-reporte', token=persona)[0], True)
+esperar('leer foto sin sesión', pedir(f'{DOCS}/fotos/con-reporte')[0], False)
+esperar(
+    'nadie borra fotos',
+    pedir(f'{DOCS}/fotos/con-reporte', token=jefa, metodo='DELETE')[0],
     False,
 )
 
