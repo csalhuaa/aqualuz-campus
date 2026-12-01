@@ -7,7 +7,7 @@
 | 1. Registro válido | Correcto | Pendiente |
 | 2. Registro inválido | Correcto | Pendiente |
 | 3. Recuperación de datos | Parcial | Android: correcto. Web: pendiente |
-| 4. Flujo central en la segunda plataforma (Android) | No cubierto | Parcial: arranque, lectura y resumen |
+| 4. Flujo principal en Android | No cubierto | Parcial: arranque, lectura y resumen |
 
 **Automático** significa que se ejecutó el 01/12/2026 en el entorno de pruebas de Flutter, con datos en memoria, o contra los emuladores locales de Firebase. No sustituye la comprobación en un navegador y en Android reales: esa se registra en las filas «Manual» cuando se realice.
 
@@ -94,7 +94,7 @@ Se vuelven a generar con `python tool/evidencias.py`.
 
 ---
 
-## Caso 4: flujo central en la segunda plataforma
+## Caso 4: flujo principal en Android
 
 **Condición inicial:** app instalada en Android y cuenta de responsable creada.
 

@@ -1,6 +1,6 @@
 # AquaLuz Campus: alcance del proyecto
 
-**Sector:** Ambiente. **Plataformas:** Android y web desde un mismo proyecto Flutter.
+**Plataformas:** Android y web desde un mismo proyecto Flutter.
 
 ## Necesidad
 
