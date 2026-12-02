@@ -4,7 +4,7 @@
 
 | Para | Se necesita |
 |---|---|
-| Todo | Flutter 3.47.9 o posterior |
+| Todo | Flutter 3.47 o posterior (Dart 3.13) |
 | Web | Google Chrome |
 | Android | Android Studio o Android SDK, y un emulador o teléfono con depuración USB |
 | Pruebas de reglas | Firebase CLI, Java 21 y Python 3 |

@@ -71,15 +71,20 @@ class _FotoIncidenciaState extends State<FotoIncidencia> {
           label: 'Ampliar la foto del lugar',
           child: ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: InkWell(
-              onTap: () => _ampliar(foto),
-              child: Image.memory(
-                foto,
-                height: 260,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) =>
-                    const Text('No se puede mostrar esta imagen'),
+            // Contain keeps the whole photo visible: cover cropped wide
+            // or tall images into unrecognizable strips.
+            child: Material(
+              color: Paleta.niebla,
+              child: InkWell(
+                onTap: () => _ampliar(foto),
+                child: Image.memory(
+                  foto,
+                  height: 260,
+                  width: double.infinity,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) =>
+                      const Text('No se puede mostrar esta imagen'),
+                ),
               ),
             ),
           ),
